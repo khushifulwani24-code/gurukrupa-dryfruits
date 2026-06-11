@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - Gurukrupa Dryfruits</title>
+  <meta name="description" content="View items in your cart, adjust weights, modify quantities, and proceed to secure Razorpay or WhatsApp checkout.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+
+  <!-- Injected Shared Header -->
+  <header id="shared-header"></header>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="container">
+      <h1 class="page-title">Your Cart</h1>
+      <div class="page-breadcrumbs">
+        <a href="index.html">Home</a><span>/</span><span>Cart Summary</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container home-section" style="padding-top: 0;">
+    <div id="cart-content-wrapper">
+      <!-- Loaded Dynamically: Cart Layout or Empty State -->
+    </div>
+  </main>
+
+  <!-- Injected Shared Footer -->
+  <footer id="shared-footer"></footer>
+
+  <!-- Script Modules -->
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    injectSharedLayout();
+
+    // Renders the cart layout dynamically
+    function renderCart() {
+      const container = document.getElementById('cart-content-wrapper');
+      if (!container) return;
+
+      const cart = getCart();
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 12px;">Your Cart is Empty</h2>
+            <p style="color: var(--color-text-muted); margin-bottom: 30px;">Add some nutritious crunchy dry fruits to get started on your health goals!</p>
+            <a href="shop.html" class="btn btn-primary">Go to Shop Catalog</a>
+          </div>
+        `;
+        return;
+      }
+
+      // Populate Table Rows
+      const cartRows = cart.map(item => {
+        const itemTotal = item.price * item.quantity;
+        const imageHtml = item.image 
+          ? `<img class="cart-product-img" src="${item.image}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+             <div class="product-image-fallback" style="display:none; width:72px; height:72px; border-radius: var(--border-radius-md);">
+               <span style="font-size: 1.5rem;">🌰</span>
+             </div>`
+          : `<div class="product-image-fallback" style="width:72px; height:72px; border-radius: var(--border-radius-md);">
+               <span style="font-size: 1.5rem;">🌰</span>
+             </div>`;
+
+        return `
+          <tr data-id="${item.id}" data-weight="${item.weight}">
+            <td>
+              <div class="cart-product-cell">
+                ${imageHtml}
+                <div class="cart-product-info">
+                  <h4><a href="product.html?id=${item.id}">${item.name}</a></h4>
+                  <span class="cart-product-weight">Pack Size: <strong>${item.weight}</strong></span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <strong>${formatPrice(item.price)}</strong>
+            </td>
+            <td>
+              <div class="qty-selector" style="height: 38px;">
+                <button class="qty-btn btn-qty-minus" style="width: 32px;">${ICONS.minus}</button>
+                <input type="number" class="qty-input input-qty-val" value="${item.quantity}" style="width: 30px; font-size: 0.9rem;" readonly>
+                <button class="qty-btn btn-qty-plus" style="width: 32px;">${ICONS.plus}</button>
+              </div>
+            </td>
+            <td>
+              <strong style="color: var(--color-terracotta);">${formatPrice(itemTotal)}</strong>
+            </td>
+            <td style="text-align: right;">
+              <button class="cart-remove-btn btn-item-remove" title="Remove Item">
+                ${ICONS.trash}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const total = getCartTotal();
+
+      container.innerHTML = `
+        <div class="cart-layout">
+          <!-- Cart Table -->
+          <div class="cart-table-wrapper">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Subtotal</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${cartRows}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Checkout Box Summary -->
+          <div class="cart-summary-box">
+            <h3 class="summary-title">Order Summary</h3>
+            <div class="summary-row">
+              <span>Items Total</span>
+              <strong id="summary-items-total">${formatPrice(total)}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Estimated Delivery</span>
+              <span style="color: var(--color-sage); font-weight: 600;">Free Standard Shipping</span>
+            </div>
+            <div class="summary-row total">
+              <span>Grand Total</span>
+              <strong id="summary-grand-total" style="color: var(--color-terracotta);">${formatPrice(total)}</strong>
+            </div>
+            
+            <a href="checkout.html" class="btn btn-primary btn-full" style="margin-top: 30px;">
+              Proceed to Checkout
+            </a>
+            
+            <div class="text-center" style="margin-top: 16px;">
+              <a href="shop.html" style="font-size: 0.85rem; font-weight: 600; text-decoration: underline; color: var(--color-text-muted);">
+                Continue Shopping
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindCartEvents();
+    }
+
+    // Attach listeners on dynamic cart elements
+    function bindCartEvents() {
+      // Handle Quantity and Remove Actions via delegation inside cart rows
+      document.querySelectorAll('.cart-table tbody tr').forEach(row => {
+        const productId = row.getAttribute('data-id');
+        const weight = row.getAttribute('data-weight');
+        const qtyVal = row.querySelector('.input-qty-val');
+
+        // Plus click
+        row.querySelector('.btn-qty-plus').addEventListener('click', () => {
+          let qty = parseInt(qtyVal.value);
+          if (qty < 20) {
+            qty++;
+            updateCartQuantity(productId, weight, qty);
+            renderCart();
+          }
+        });
+
+        // Minus click
+        row.querySelector('.btn-qty-minus').addEventListener('click', () => {
+          let qty = parseInt(qtyVal.value);
+          if (qty > 1) {
+            qty--;
+            updateCartQuantity(productId, weight, qty);
+            renderCart();
+          }
+        });
+
+        // Remove click
+        row.querySelector('.btn-item-remove').addEventListener('click', () => {
+          removeFromCart(productId, weight);
+          renderCart();
+        });
+      });
+    }
+
+    // Initial render
+    renderCart();
+  </script>
+
+</body>
+</html>

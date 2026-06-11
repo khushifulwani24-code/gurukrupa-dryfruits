@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Online - Gurukrupa Dryfruits</title>
+  <meta name="description" content="Browse and order premium dry fruits. Filter by almonds, cashews, raisins, walnuts, pistachios, figs, and apricots. Order via Razorpay or WhatsApp.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+
+  <!-- Injected Shared Header -->
+  <header id="shared-header"></header>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="container">
+      <h1 class="page-title">Shop Collection</h1>
+      <div class="page-breadcrumbs">
+        <a href="index.html">Home</a><span>/</span><span>Shop Catalog</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Shop Content -->
+  <main class="container home-section" style="padding-top: 0;">
+    <div class="shop-layout">
+      
+      <!-- Sidebar Filters -->
+      <aside class="shop-sidebar">
+        <!-- Search widget -->
+        <div class="filter-widget">
+          <h3 class="widget-title">Search Products</h3>
+          <div class="search-input-wrapper" style="width: 100%;">
+            <svg class="search-icon-svg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+            <input type="text" id="sidebar-search-input" class="search-input" placeholder="Type dry fruit name..." style="padding-left: 40px;">
+          </div>
+        </div>
+
+        <!-- Categories widget -->
+        <div class="filter-widget">
+          <h3 class="widget-title">Categories</h3>
+          <ul class="category-list" id="sidebar-category-list">
+            <li><a class="active" data-cat="All">All Products <span class="category-count" id="count-All">(0)</span></a></li>
+            <li><a data-cat="Almonds">Almonds <span class="category-count" id="count-Almonds">(0)</span></a></li>
+            <li><a data-cat="Cashews">Cashews <span class="category-count" id="count-Cashews">(0)</span></a></li>
+            <li><a data-cat="Pistachios">Pistachios <span class="category-count" id="count-Pistachios">(0)</span></a></li>
+            <li><a data-cat="Walnuts">Walnuts <span class="category-count" id="count-Walnuts">(0)</span></a></li>
+            <li><a data-cat="Raisins">Raisins <span class="category-count" id="count-Raisins">(0)</span></a></li>
+            <li><a data-cat="Figs">Figs (Anjeer) <span class="category-count" id="count-Figs">(0)</span></a></li>
+            <li><a data-cat="Apricots">Apricots <span class="category-count" id="count-Apricots">(0)</span></a></li>
+            <li><a data-cat="Mix">Signature Mixes <span class="category-count" id="count-Mix">(0)</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Price filter widget -->
+        <div class="filter-widget">
+          <h3 class="widget-title">Max Price (per 250g)</h3>
+          <div class="price-range-wrapper">
+            <input type="range" id="price-range-slider" min="100" max="500" step="10" value="500">
+            <div class="range-labels">
+              <span>Min: ₹100</span>
+              <span id="price-range-val" style="font-weight: 700; color: var(--color-terracotta);">₹500</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Products Grid & Header Controls -->
+      <div>
+        <div class="shop-topbar">
+          <div class="shop-results-count" id="results-count-label">
+            Showing all items
+          </div>
+          
+          <div class="shop-controls">
+            <select class="sort-select" id="shop-sort-select">
+              <option value="default">Default Sorting</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Average Rating</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div class="product-grid" id="shop-products-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Injected Shared Footer -->
+  <footer id="shared-footer"></footer>
+
+  <!-- Script Modules -->
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    injectSharedLayout();
+
+    const products = getProducts();
+    let currentCategory = getQueryParam('category') || 'All';
+    let currentSearch = '';
+    let currentMaxPrice = 500;
+    let currentSort = 'default';
+
+    // Elements
+    const gridContainer = document.getElementById('shop-products-grid');
+    const searchInput = document.getElementById('sidebar-search-input');
+    const categoryLinks = document.querySelectorAll('#sidebar-category-list a');
+    const priceSlider = document.getElementById('price-range-slider');
+    const priceValLabel = document.getElementById('price-range-val');
+    const resultsCountLabel = document.getElementById('results-count-label');
+    const sortSelect = document.getElementById('shop-sort-select');
+
+    // Initialize Active Class on Loaded Category
+    categoryLinks.forEach(link => {
+      if (link.getAttribute('data-cat') === currentCategory) {
+        categoryLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+
+    // Event Listeners
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value.toLowerCase().trim();
+      renderShop();
+    });
+
+    categoryLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        categoryLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        currentCategory = link.getAttribute('data-cat');
+        renderShop();
+      });
+    });
+
+    priceSlider.addEventListener('input', (e) => {
+      currentMaxPrice = parseInt(e.target.value);
+      priceValLabel.innerText = '₹' + currentMaxPrice;
+      renderShop();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      renderShop();
+    });
+
+    // Count categories function
+    function updateCategoryCounts() {
+      const counts = { All: products.length };
+      products.forEach(p => {
+        counts[p.category] = (counts[p.category] || 0) + 1;
+      });
+
+      // Update counters in sidebar
+      for (const cat in counts) {
+        const span = document.getElementById(`count-${cat}`);
+        if (span) {
+          span.innerText = `(${counts[cat]})`;
+        }
+      }
+    }
+
+    // Main Filtering & Sorting Logic
+    function renderShop() {
+      // 1. Filter
+      let filtered = products.filter(product => {
+        const matchesCategory = currentCategory === 'All' || product.category === currentCategory;
+        const matchesSearch = product.name.toLowerCase().includes(currentSearch) || 
+                              product.category.toLowerCase().includes(currentSearch);
+        const matchesPrice = product.price <= currentMaxPrice;
+        return matchesCategory && matchesSearch && matchesPrice;
+      });
+
+      // 2. Sort
+      if (currentSort === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (currentSort === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (currentSort === 'rating') {
+        filtered.sort((a, b) => b.rating - a.rating);
+      }
+
+      // 3. Render results label
+      resultsCountLabel.innerText = `Showing ${filtered.length} of ${products.length} products`;
+
+      // 4. Render Grid HTML
+      if (filtered.length === 0) {
+        gridContainer.style.display = 'block';
+        gridContainer.innerHTML = `
+          <div class="shop-empty-state">
+            <div class="shop-empty-icon">🔍</div>
+            <h3 class="shop-empty-title">No products found</h3>
+            <p style="color: var(--color-text-muted);">Try adjusting your search keywords, price, or category filter.</p>
+          </div>
+        `;
+      } else {
+        gridContainer.style.display = 'grid';
+        gridContainer.innerHTML = filtered.map(product => renderProductCardHtml(product)).join('');
+      }
+    }
+
+    // Initial setup
+    updateCategoryCounts();
+    renderShop();
+  </script>
+
+</body>
+</html>

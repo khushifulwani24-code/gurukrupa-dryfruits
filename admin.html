@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Gurukrupa Dryfruits</title>
+  <meta name="description" content="Manage product catalog, verify stock alerts, review incoming orders, and customize pricing parameters.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Injected Shared Header -->
+  <header id="shared-header"></header>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="container">
+      <h1 class="page-title">Admin Dashboard</h1>
+      <div class="page-breadcrumbs">
+        <a href="index.html">Home</a><span>/</span><span>Admin Panel</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container home-section" style="padding-top: 0;">
+    <div class="admin-layout">
+      
+      <!-- Sidebar navigation controls -->
+      <aside class="admin-sidebar-menu">
+        <button class="admin-menu-btn active" id="menu-btn-overview">
+          📊 Overview
+        </button>
+        <button class="admin-menu-btn" id="menu-btn-catalog">
+          📦 Catalog Manager
+        </button>
+        <button class="admin-menu-btn" id="menu-btn-orders">
+          📜 Orders Log
+        </button>
+      </aside>
+
+      <!-- Main Dashboard view screens -->
+      <div>
+        
+        <!-- Tab 1: Overview Panel -->
+        <section class="admin-tab-panel" id="panel-overview">
+          <!-- Stats Row -->
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <div class="admin-stat-icon">💰</div>
+              <div class="admin-stat-info">
+                <h4>Total Revenue</h4>
+                <div class="admin-stat-val" id="stat-revenue">₹0</div>
+              </div>
+            </div>
+            
+            <div class="admin-stat-card">
+              <div class="admin-stat-icon">🛒</div>
+              <div class="admin-stat-info">
+                <h4>Total Orders</h4>
+                <div class="admin-stat-val" id="stat-orders-count">0</div>
+              </div>
+            </div>
+            
+            <div class="admin-stat-card">
+              <div class="admin-stat-icon">🌰</div>
+              <div class="admin-stat-info">
+                <h4>Products Count</h4>
+                <div class="admin-stat-val" id="stat-products-count">0</div>
+              </div>
+            </div>
+
+            <div class="admin-stat-card">
+              <div class="admin-stat-icon">⚠️</div>
+              <div class="admin-stat-info">
+                <h4>Low Stock Items</h4>
+                <div class="admin-stat-val" id="stat-low-stock" style="color: var(--color-terracotta);">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Low Stock Alert Box -->
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h3 class="admin-card-title">Stock Status Checklist</h3>
+            </div>
+            <div class="admin-table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Remaining Stock</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-stock-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Catalog CRUD Manager -->
+        <section class="admin-tab-panel" id="panel-catalog" style="display: none;">
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h3 class="admin-card-title">Manage Dry Fruits Catalog</h3>
+              <button class="btn btn-primary btn-sm" id="btn-open-create-modal">
+                + Add New Product
+              </button>
+            </div>
+            
+            <div class="admin-table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Base Price (250g)</th>
+                    <th>Current Stock</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Orders Log -->
+        <section class="admin-tab-panel" id="panel-orders" style="display: none;">
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h3 class="admin-card-title">Received Order Logs</h3>
+            </div>
+            
+            <div class="admin-table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Customer Name</th>
+                    <th>Total Value</th>
+                    <th>Payment Type</th>
+                    <th>Payment Status</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Product Modal Dialog -->
+  <div class="admin-modal-overlay" id="product-modal-overlay">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 id="modal-title-label">Add New Dry Fruit</h3>
+        <button class="modal-close-btn" id="btn-close-product-modal">&times;</button>
+      </div>
+      
+      <form id="product-crud-form">
+        <div class="admin-modal-body">
+          <input type="hidden" id="crud-product-id">
+          
+          <div class="form-group">
+            <label class="form-label" for="crud-name">Product Title</label>
+            <input type="text" id="crud-name" class="form-control" placeholder="Premium Afghan Fig (Anjeer)" required>
+          </div>
+          
+          <div class="checkout-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="crud-category">Category</label>
+              <select id="crud-category" class="form-control" required style="padding: 11px 18px;">
+                <option value="Almonds">Almonds</option>
+                <option value="Cashews">Cashews</option>
+                <option value="Pistachios">Pistachios</option>
+                <option value="Walnuts">Walnuts</option>
+                <option value="Raisins">Raisins</option>
+                <option value="Figs">Figs</option>
+                <option value="Apricots">Apricots</option>
+                <option value="Mix">Signature Mixes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="crud-stock">Initial Stock</label>
+              <input type="number" id="crud-stock" class="form-control" value="50" min="0" required>
+            </div>
+          </div>
+
+          <div class="checkout-grid-2" style="margin-top: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="crud-price-250">Price 250g (₹)</label>
+              <input type="number" id="crud-price-250" class="form-control" placeholder="300" min="10" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="crud-price-500">Price 500g (₹)</label>
+              <input type="number" id="crud-price-500" class="form-control" placeholder="580" min="20" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="crud-price-1000">Price 1kg (₹)</label>
+            <input type="number" id="crud-price-1000" class="form-control" placeholder="1100" min="40" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 10px;">
+            <label class="form-label" for="crud-desc">Short Description</label>
+            <textarea id="crud-desc" class="form-control" rows="2" placeholder="Naturally sweet, soft and fleshy imported figs..." required></textarea>
+          </div>
+
+          <div class="form-group" style="margin-top: 10px;">
+            <label class="form-label" for="crud-details">Detailed Specifications</label>
+            <textarea id="crud-details" class="form-control" rows="3" placeholder="Sourced directly from orchards. Clean vacuum packaging..." required></textarea>
+          </div>
+        </div>
+        
+        <div class="admin-modal-footer">
+          <button type="button" class="btn btn-outline-sage btn-sm" id="btn-cancel-crud">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Injected Shared Footer -->
+  <footer id="shared-footer"></footer>
+
+  <!-- Script Modules -->
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    injectSharedLayout();
+
+    // Elements
+    const menuOverview = document.getElementById('menu-btn-overview');
+    const menuCatalog = document.getElementById('menu-btn-catalog');
+    const menuOrders = document.getElementById('menu-btn-orders');
+
+    const panelOverview = document.getElementById('panel-overview');
+    const panelCatalog = document.getElementById('panel-catalog');
+    const panelOrders = document.getElementById('panel-orders');
+
+    // Tab Navigation Hooks
+    menuOverview.addEventListener('click', () => {
+      setActiveTab(menuOverview, panelOverview);
+      renderOverview();
+    });
+    menuCatalog.addEventListener('click', () => {
+      setActiveTab(menuCatalog, panelCatalog);
+      renderCatalog();
+    });
+    menuOrders.addEventListener('click', () => {
+      setActiveTab(menuOrders, panelOrders);
+      renderOrders();
+    });
+
+    function setActiveTab(btn, panel) {
+      document.querySelectorAll('.admin-menu-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.display = 'none');
+      panel.style.display = 'block';
+    }
+
+    /* ==========================================================================
+       Tab 1: Overview Render
+       ========================================================================== */
+    function renderOverview() {
+      const products = getProducts();
+      const orders = getOrders();
+
+      // Calculations
+      const totalRevenue = orders.reduce((sum, o) => o.status === 'Paid' ? sum + o.total : sum, 0);
+      const lowStockCount = products.filter(p => p.stock < 30).length;
+
+      document.getElementById('stat-revenue').innerText = formatPrice(totalRevenue);
+      document.getElementById('stat-orders-count').innerText = orders.length;
+      document.getElementById('stat-products-count').innerText = products.length;
+      document.getElementById('stat-low-stock').innerText = lowStockCount;
+
+      // Render Stock status table
+      const stockTableBody = document.getElementById('overview-stock-table-body');
+      stockTableBody.innerHTML = products.map(p => {
+        let stockLabel = '';
+        if (p.stock === 0) {
+          stockLabel = '<span class="admin-pill" style="background-color: var(--color-terracotta-light); color: var(--color-terracotta);">Out of Stock</span>';
+        } else if (p.stock < 30) {
+          stockLabel = '<span class="admin-pill" style="background-color: #fef5e7; color: #e67e22;">Low Stock</span>';
+        } else {
+          stockLabel = '<span class="admin-pill" style="background-color: var(--color-sage-light); color: var(--color-sage);">Healthy</span>';
+        }
+
+        return `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.category}</td>
+            <td style="font-weight: 700;">${p.stock} units</td>
+            <td>${stockLabel}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       Tab 2: Catalog CRUD Operations
+       ========================================================================== */
+    const crudOverlay = document.getElementById('product-modal-overlay');
+    const crudForm = document.getElementById('product-crud-form');
+    
+    // Add product click
+    document.getElementById('btn-open-create-modal').addEventListener('click', () => {
+      document.getElementById('modal-title-label').innerText = 'Add New Dry Fruit';
+      crudForm.reset();
+      document.getElementById('crud-product-id').value = '';
+      crudOverlay.classList.add('active');
+    });
+
+    // Close Modals
+    document.getElementById('btn-close-product-modal').addEventListener('click', () => crudOverlay.classList.remove('active'));
+    document.getElementById('btn-cancel-crud').addEventListener('click', () => crudOverlay.classList.remove('active'));
+
+    // Save Product Form Handler
+    crudForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const products = getProducts();
+      
+      const productId = document.getElementById('crud-product-id').value;
+      const name = document.getElementById('crud-name').value;
+      const category = document.getElementById('crud-category').value;
+      const stock = parseInt(document.getElementById('crud-stock').value);
+      
+      const p250 = parseInt(document.getElementById('crud-price-250').value);
+      const p500 = parseInt(document.getElementById('crud-price-500').value);
+      const p1000 = parseInt(document.getElementById('crud-price-1000').value);
+      const desc = document.getElementById('crud-desc').value;
+      const details = document.getElementById('crud-details').value;
+
+      const variants = [
+        { weight: '250g', price: p250 },
+        { weight: '500g', price: p500 },
+        { weight: '1kg', price: p1000 }
+      ];
+
+      if (productId) {
+        // Edit existing
+        const idx = products.findIndex(p => p.id === productId);
+        if (idx > -1) {
+          products[idx].name = name;
+          products[idx].category = category;
+          products[idx].stock = stock;
+          products[idx].price = p250;
+          products[idx].variants = variants;
+          products[idx].description = desc;
+          products[idx].details = details;
+          showToast(`Updated product: ${name}`);
+        }
+      } else {
+        // Create new
+        const newProduct = {
+          id: 'p' + (products.length + 1) + '_' + Math.floor(Math.random() * 1000),
+          name: name,
+          category: category,
+          description: desc,
+          price: p250,
+          image: '', // will fallback to gradient placeholder icon
+          rating: 5.0,
+          reviewsCount: 0,
+          stock: stock,
+          variants: variants,
+          details: details,
+          nutritionalFacts: [
+            { label: "Energy", value: "Available soon" },
+            { label: "Protein", value: "Available soon" },
+            { label: "Total Fat", value: "Available soon" }
+          ]
+        };
+        products.push(newProduct);
+        showToast(`Created new product: ${name}`);
+      }
+
+      saveProducts(products);
+      crudOverlay.classList.remove('active');
+      renderCatalog();
+    });
+
+    function renderCatalog() {
+      const products = getProducts();
+      const catalogTableBody = document.getElementById('catalog-table-body');
+      
+      catalogTableBody.innerHTML = products.map(p => {
+        const imageHtml = p.image 
+          ? `<img src="${p.image}" alt="${p.name}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 4px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+             <div class="product-image-fallback" style="display:none; width:44px; height:44px; border-radius:4px; font-size:1.1rem; line-height:44px; align-items:center; justify-content:center;">🌰</div>`
+          : `<div class="product-image-fallback" style="width:44px; height:44px; border-radius:4px; font-size:1.1rem; line-height:44px; align-items:center; justify-content:center; display:flex;">🌰</div>`;
+
+        return `
+          <tr data-id="${p.id}">
+            <td>${imageHtml}</td>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.category}</td>
+            <td>${formatPrice(p.price)}</td>
+            <td><strong>${p.stock}</strong> units</td>
+            <td>
+              <div class="admin-action-btn-row">
+                <button class="admin-action-btn edit btn-crud-edit" title="Edit Product">${ICONS.plus}</button>
+                <button class="admin-action-btn delete btn-crud-delete" title="Delete Product">${ICONS.trash}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      bindCatalogActions();
+    }
+
+    function bindCatalogActions() {
+      document.querySelectorAll('#catalog-table-body tr').forEach(row => {
+        const productId = row.getAttribute('data-id');
+        const products = getProducts();
+        const product = products.find(p => p.id === productId);
+        if (!product) return;
+
+        // Edit button click
+        row.querySelector('.btn-crud-edit').onclick = () => {
+          document.getElementById('modal-title-label').innerText = `Edit ${product.name}`;
+          
+          document.getElementById('crud-product-id').value = product.id;
+          document.getElementById('crud-name').value = product.name;
+          document.getElementById('crud-category').value = product.category;
+          document.getElementById('crud-stock').value = product.stock;
+          
+          document.getElementById('crud-price-250').value = product.variants[0].price;
+          document.getElementById('crud-price-500').value = product.variants[1].price;
+          document.getElementById('crud-price-1000').value = product.variants[2].price;
+          
+          document.getElementById('crud-desc').value = product.description;
+          document.getElementById('crud-details').value = product.details;
+          
+          crudOverlay.classList.add('active');
+        };
+
+        // Delete button click
+        row.querySelector('.btn-crud-delete').onclick = () => {
+          if (confirm(`Are you sure you want to delete ${product.name} from catalog?`)) {
+            const updated = products.filter(p => p.id !== productId);
+            saveProducts(updated);
+            showToast(`Deleted ${product.name}`);
+            renderCatalog();
+          }
+        };
+      });
+    }
+
+    /* ==========================================================================
+       Tab 3: Orders History Log
+       ========================================================================== */
+    function renderOrders() {
+      const orders = getOrders();
+      const ordersTableBody = document.getElementById('orders-table-body');
+
+      if (orders.length === 0) {
+        ordersTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px; color: var(--color-text-muted);">
+              No customer orders received yet.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Sort orders by date descending
+      const sortedOrders = [...orders].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+      ordersTableBody.innerHTML = sortedOrders.map(o => {
+        const pillClass = o.status === 'Paid' ? 'paid' : 'whatsapp';
+        const formattedDate = new Date(o.date).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        return `
+          <tr>
+            <td><strong style="font-family: monospace;">#${o.id}</strong></td>
+            <td>${formattedDate}</td>
+            <td>
+              <strong>${o.customer.name}</strong><br>
+              <span style="font-size: 0.8rem; color: var(--color-text-muted);">${o.customer.phone}</span>
+            </td>
+            <td><strong style="color: var(--color-terracotta);">${formatPrice(o.total)}</strong></td>
+            <td><strong>${o.paymentMethod}</strong></td>
+            <td>
+              <span class="admin-pill ${pillClass}">${o.status}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Initial overview load
+    renderOverview();
+  </script>
+
+</body>
+</html>

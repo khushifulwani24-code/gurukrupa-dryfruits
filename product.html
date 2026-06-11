@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - Gurukrupa Dryfruits</title>
+  <meta name="description" content="View product pricing, nutritional facts, weights, reviews, and place orders directly for premium dry fruits.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+
+  <!-- Injected Shared Header -->
+  <header id="shared-header"></header>
+
+  <!-- Main Container -->
+  <main class="container home-section" style="padding-top: 40px;">
+    
+    <!-- Breadcrumbs / Back button -->
+    <div style="margin-bottom: 30px;">
+      <a href="shop.html" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--color-terracotta);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Shop Catalog
+      </a>
+    </div>
+
+    <!-- Dynamic Product Details Grid -->
+    <div class="product-details-grid" id="product-details-container">
+      <!-- Loaded Dynamically -->
+    </div>
+
+    <!-- Product Tabs (Description & Nutritional Facts) -->
+    <section class="product-tabs-widget">
+      <div class="tabs-nav">
+        <button class="tab-nav-btn active" id="btn-tab-desc">Product Description</button>
+        <button class="tab-nav-btn" id="btn-tab-nutri">Nutritional Facts</button>
+      </div>
+      
+      <div class="tab-panel active" id="panel-tab-desc">
+        <div class="admin-card" style="margin-bottom: 0;">
+          <p id="product-long-details" style="color: var(--color-text-muted); font-size: 1rem; line-height: 1.8;">
+            Detailed description of our premium dry fruit options.
+          </p>
+        </div>
+      </div>
+      
+      <div class="tab-panel" id="panel-tab-nutri">
+        <div class="admin-card" style="margin-bottom: 0;">
+          <h3 style="font-size: 1.2rem; margin-bottom: 16px;">Nutritional Info per 100g</h3>
+          <p style="color: var(--color-text-muted); font-size: 0.9rem; margin-bottom: 20px;">Values are indicative. Natural products may vary slightly based on seasonal harvests.</p>
+          <div id="nutritional-facts-table-container">
+            <!-- Loaded Dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Related Products -->
+    <section class="home-section" style="border-top: 1px solid var(--color-cream-deep); padding-bottom: 0;">
+      <h2 class="section-title" style="font-size: 2rem; margin-bottom: 30px;">Related Products</h2>
+      <div class="product-grid" id="related-products-grid">
+        <!-- Loaded Dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Injected Shared Footer -->
+  <footer id="shared-footer"></footer>
+
+  <!-- Script Modules -->
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    injectSharedLayout();
+
+    const products = getProducts();
+    const productId = getQueryParam('id');
+    const product = products.find(p => p.id === productId) || products[0]; // Fallback to first product
+
+    // Active state tracker for selection
+    let selectedWeight = product.variants[0].weight;
+    let selectedPrice = product.variants[0].price;
+    let selectedQty = 1;
+
+    // Renders the main product detail block
+    function renderProductDetails() {
+      const detailsContainer = document.getElementById('product-details-container');
+      if (!detailsContainer) return;
+
+      const ratingStars = Array(5).fill(0).map((_, i) => 
+        `<span style="color: ${i < Math.floor(product.rating) ? '#F5A623' : '#D1C7BD'}">★</span>`
+      ).join('');
+
+      const weightBtns = product.variants.map((v, idx) => `
+        <button class="weight-btn ${v.weight === selectedWeight ? 'active' : ''}" data-weight="${v.weight}" data-price="${v.price}">
+          ${v.weight}
+        </button>
+      `).join('');
+
+      const imageHtml = product.image 
+        ? `<img src="${product.image}" alt="${product.name}" id="main-product-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+           <div class="product-image-fallback" style="display:none; height:100%;">
+             <span class="product-fallback-icon" style="font-size: 5rem;">🌰</span>
+             <span class="product-fallback-text" style="font-size: 1.1rem;">${product.category}</span>
+           </div>`
+        : `<div class="product-image-fallback" style="height:100%;">
+             <span class="product-fallback-icon" style="font-size: 5rem;">🌰</span>
+             <span class="product-fallback-text" style="font-size: 1.1rem;">${product.category}</span>
+           </div>`;
+
+      detailsContainer.innerHTML = `
+        <div class="product-gallery">
+          <div class="main-image-box">
+            ${imageHtml}
+          </div>
+        </div>
+        
+        <div class="details-content">
+          <span class="details-cat">${product.category}</span>
+          <h1 class="details-title">${product.name}</h1>
+          
+          <div class="details-meta-row">
+            <div class="details-rating">
+              <span style="color: #F5A623; display: inline-flex;">${ratingStars}</span>
+              <span style="color: var(--color-text-muted); font-weight: 500;">(${product.reviewsCount} verified reviews)</span>
+            </div>
+            <div class="details-stock">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-sage); display: inline-block;"></span>
+              <span class="stock-in">In Stock & Fresh</span>
+            </div>
+          </div>
+          
+          <div class="details-price" id="dynamic-details-price">${formatPrice(selectedPrice)}</div>
+          
+          <p class="details-desc">${product.description}</p>
+          
+          <!-- Variants -->
+          <div class="details-options-widget">
+            <h4 class="option-group-title">Select Pack Weight</h4>
+            <div class="weight-selector" id="weight-selector-container">
+              ${weightBtns}
+            </div>
+          </div>
+          
+          <!-- Quantity and Cart Action -->
+          <div class="qty-cart-row">
+            <div class="qty-selector">
+              <button class="qty-btn" id="qty-minus">${ICONS.minus}</button>
+              <input type="number" class="qty-input" id="qty-val" value="1" min="1" max="20" readonly>
+              <button class="qty-btn" id="qty-plus">${ICONS.plus}</button>
+            </div>
+            
+            <button class="btn btn-primary" id="add-to-cart-btn" style="flex-grow: 1; height: 48px; border-radius: var(--border-radius-full);">
+              ${ICONS.cart} Add to Cart
+            </button>
+          </div>
+          
+          <!-- Security and Shipping Info -->
+          <div class="product-badges-row">
+            <div class="detail-badge-item">
+              ${ICONS.shield}
+              <span>100% Quality Guaranteed</span>
+            </div>
+            <div class="detail-badge-item">
+              ${ICONS.truck}
+              <span>Freshly Packed & Dispatched</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Set long description
+      document.getElementById('product-long-details').innerText = product.details;
+
+      // Set nutritional table
+      const nutriFacts = product.nutritionalFacts;
+      const nutriTableHtml = `
+        <table class="nutritional-table">
+          <thead>
+            <tr>
+              <th>Nutrient</th>
+              <th>Value (Approx)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${nutriFacts.map(fact => `
+              <tr>
+                <td><strong>${fact.label}</strong></td>
+                <td>${fact.value}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('nutritional-facts-table-container').innerHTML = nutriTableHtml;
+
+      // Event Bindings
+      bindDetailEvents();
+    }
+
+    // Bind interactive triggers on loaded elements
+    function bindDetailEvents() {
+      // Weight click selection
+      const weightSelector = document.getElementById('weight-selector-container');
+      weightSelector.addEventListener('click', (e) => {
+        const btn = e.target.closest('.weight-btn');
+        if (btn) {
+          document.querySelectorAll('.weight-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedWeight = btn.getAttribute('data-weight');
+          selectedPrice = parseInt(btn.getAttribute('data-price'));
+          document.getElementById('dynamic-details-price').innerText = formatPrice(selectedPrice);
+        }
+      });
+
+      // Quantity buttons
+      const qtyVal = document.getElementById('qty-val');
+      document.getElementById('qty-plus').addEventListener('click', () => {
+        if (selectedQty < 20) {
+          selectedQty++;
+          qtyVal.value = selectedQty;
+        }
+      });
+      document.getElementById('qty-minus').addEventListener('click', () => {
+        if (selectedQty > 1) {
+          selectedQty--;
+          qtyVal.value = selectedQty;
+        }
+      });
+
+      // Add to Cart Action
+      document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+        addToCart(product.id, selectedWeight, selectedPrice, selectedQty);
+      });
+    }
+
+    // Tabs navigation script
+    const tabDesc = document.getElementById('btn-tab-desc');
+    const tabNutri = document.getElementById('btn-tab-nutri');
+    const panelDesc = document.getElementById('panel-tab-desc');
+    const panelNutri = document.getElementById('panel-tab-nutri');
+
+    tabDesc.addEventListener('click', () => {
+      tabDesc.classList.add('active');
+      tabNutri.classList.remove('active');
+      panelDesc.classList.add('active');
+      panelNutri.classList.remove('active');
+    });
+
+    tabNutri.addEventListener('click', () => {
+      tabNutri.classList.add('active');
+      tabDesc.classList.remove('active');
+      panelNutri.classList.add('active');
+      panelDesc.classList.remove('active');
+    });
+
+    // Render Related Products (same category, excluding current product)
+    function renderRelatedProducts() {
+      const grid = document.getElementById('related-products-grid');
+      if (!grid) return;
+
+      const related = products
+        .filter(p => p.category === product.category && p.id !== product.id)
+        .slice(0, 4);
+
+      if (related.length === 0) {
+        // Fallback to showing other popular items
+        const fallbacks = products.filter(p => p.id !== product.id).slice(0, 4);
+        grid.innerHTML = fallbacks.map(p => renderProductCardHtml(p)).join('');
+      } else {
+        grid.innerHTML = related.map(p => renderProductCardHtml(p)).join('');
+      }
+    }
+
+    // Init Page content
+    renderProductDetails();
+    renderRelatedProducts();
+  </script>
+
+</body>
+</html>

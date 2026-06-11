@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Checkout - Gurukrupa Dryfruits</title>
+  <meta name="description" content="Securely complete your dry fruits order via Razorpay online payment or WhatsApp orders. Mobile responsive.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <!-- Include Razorpay Checkout SDK (For demo/mocking trigger fallback or custom styling) -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+  <!-- Injected Shared Header -->
+  <header id="shared-header"></header>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="container">
+      <h1 class="page-title">Secure Checkout</h1>
+      <div class="page-breadcrumbs">
+        <a href="index.html">Home</a><span>/</span><a href="cart.html">Cart</a><span>/</span><span>Checkout</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container home-section" style="padding-top: 0;" id="checkout-main-content">
+    <div class="checkout-layout" id="checkout-form-layout">
+      
+      <!-- Checkout Form -->
+      <div>
+        <form id="checkout-billing-form">
+          <!-- Step 1: Contact Details -->
+          <div class="checkout-section-box">
+            <h3 class="checkout-box-title">
+              <span>1</span> Shipping Information
+            </h3>
+            
+            <div class="form-group">
+              <label class="form-label" for="cust-name">Full Name</label>
+              <input type="text" id="cust-name" class="form-control" placeholder="Aarav Sharma" required>
+            </div>
+            
+            <div class="checkout-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="cust-phone">Mobile Number</label>
+                <input type="tel" id="cust-phone" class="form-control" placeholder="9860XXXXXX" pattern="[0-9]{10}" title="Ten digit mobile number" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cust-email">Email Address</label>
+                <input type="email" id="cust-email" class="form-control" placeholder="aarav@gmail.com" required>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px;">
+              <label class="form-label" for="cust-address">Delivery Street Address</label>
+              <textarea id="cust-address" class="form-control" rows="3" placeholder="Flat No. 302, Green Meadows Apartment, Near Station Road, Manmad" required></textarea>
+            </div>
+
+            <div class="checkout-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="cust-city">City</label>
+                <input type="text" id="cust-city" class="form-control" value="Manmad" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cust-pincode">Pincode</label>
+                <input type="text" id="cust-pincode" class="form-control" value="423104" pattern="[0-9]{6}" title="Six digit pincode" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Delivery Preference -->
+          <div class="checkout-section-box">
+            <h3 class="checkout-box-title">
+              <span>2</span> Delivery Preference
+            </h3>
+            
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="delivery-pref" value="Delivery" checked>
+                <div class="radio-card-text">
+                  <span class="radio-title">Free Home Delivery</span>
+                  <span class="radio-desc">Safely delivered to your door (Same/Next Day in Manmad)</span>
+                </div>
+              </label>
+              
+              <label class="radio-card">
+                <input type="radio" name="delivery-pref" value="Pickup">
+                <div class="radio-card-text">
+                  <span class="radio-title">Self Pickup (Store Collect)</span>
+                  <span class="radio-desc">Collect directly from Shop No. 1, Ambedkar Shopping Centre, Manmad</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 3: Payment Choice -->
+          <div class="checkout-section-box">
+            <h3 class="checkout-box-title">
+              <span>3</span> Select Payment Mode
+            </h3>
+            
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="payment-pref" value="Razorpay" checked>
+                <div class="radio-card-text">
+                  <span class="radio-title">Pay Securely Online (Razorpay)</span>
+                  <span class="radio-desc">Pay via Cards, Netbanking, or UPI. Complete online tracking.</span>
+                </div>
+              </label>
+              
+              <label class="radio-card" style="border-color: rgba(18, 140, 126, 0.3);">
+                <input type="radio" name="payment-pref" value="WhatsApp">
+                <div class="radio-card-text">
+                  <span class="radio-title" style="color: #128c7e; display: flex; align-items: center; gap: 6px;">
+                    Order on WhatsApp
+                  </span>
+                  <span class="radio-desc">Sends formatted list to our business WhatsApp. Pay on receipt.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Order Review Box -->
+      <div>
+        <div class="checkout-review-box">
+          <h3 class="summary-title" style="margin-bottom: 20px;">Review Your Order</h3>
+          
+          <div class="checkout-items-list" id="checkout-items-summary">
+            <!-- Dynamically Loaded -->
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="chk-subtotal">₹0</strong>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span style="color: var(--color-sage); font-weight: 600;">FREE</span>
+          </div>
+          <div class="summary-row total" style="margin-bottom: 30px;">
+            <span>Total Payable</span>
+            <strong id="chk-grand-total" style="color: var(--color-terracotta);">₹0</strong>
+          </div>
+
+          <button type="button" id="place-order-submit-btn" class="btn btn-primary btn-full" style="height: 52px; font-size: 1.05rem;">
+            Place Order & Pay
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Razorpay Simulated Modal Overlay -->
+  <div class="razorpay-overlay" id="razorpay-modal-overlay">
+    <div class="razorpay-modal" id="rp-selection-body">
+      <div class="rp-header">
+        <div class="rp-merchant-info">
+          <div class="rp-logo">G</div>
+          <div>
+            <h4 class="rp-merchant-name">Gurukrupa Dryfruits</h4>
+            <span style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Checkout Integration</span>
+          </div>
+        </div>
+        <div class="rp-amount">
+          <span id="rp-amount-display-val">₹0</span>
+          <span>Payable Amount</span>
+        </div>
+      </div>
+      
+      <div class="rp-body">
+        <div class="rp-method-title">Preferred Payment Methods</div>
+        
+        <div class="rp-method-card" data-method="UPI">
+          <div class="rp-method-icon">⚡</div>
+          <div class="rp-method-info-text">
+            <h4>UPI (Google Pay, PhonePe, BHIM)</h4>
+            <p>Pay instantly using any UPI app</p>
+          </div>
+        </div>
+
+        <div class="rp-method-card" data-method="Card">
+          <div class="rp-method-icon">💳</div>
+          <div class="rp-method-info-text">
+            <h4>Card Payment</h4>
+            <p>Visa, MasterCard, RuPay, Maestro</p>
+          </div>
+        </div>
+
+        <div class="rp-method-card" data-method="NetBanking">
+          <div class="rp-method-icon">🏦</div>
+          <div class="rp-method-info-text">
+            <h4>Net Banking</h4>
+            <p>All major Indian banks available</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rp-footer">
+        <button class="rp-btn" id="rp-success-trigger-btn">Complete Payment (Test Success)</button>
+        <button class="rp-cancel-btn" id="rp-close-modal-btn">Cancel Payment</button>
+      </div>
+    </div>
+
+    <!-- Razorpay simulated spinner screen -->
+    <div class="rp-loader" id="rp-spinner-screen">
+      <div class="rp-spinner"></div>
+      <h3 style="color:#fff; margin-bottom: 8px;">Processing Secure Payment</h3>
+      <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Do not refresh this page or press back button</p>
+    </div>
+  </div>
+
+  <!-- Canvas for Confetti animation -->
+  <canvas id="confetti-canvas" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; display:none;"></canvas>
+
+  <!-- Injected Shared Footer -->
+  <footer id="shared-footer"></footer>
+
+  <!-- Script Modules -->
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    injectSharedLayout();
+
+    const cart = getCart();
+    const total = getCartTotal();
+
+    // Check if cart is empty, redirect
+    if (cart.length === 0) {
+      window.location.href = 'cart.html';
+    }
+
+    // Load review items
+    const summaryContainer = document.getElementById('checkout-items-summary');
+    if (summaryContainer) {
+      summaryContainer.innerHTML = cart.map(item => `
+        <div class="checkout-item-row">
+          <div class="checkout-item-details">
+            <img class="checkout-item-img" src="${item.image || 'assets/almonds.png'}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%237D8B75%22 stroke-width=%222%22><rect width=%2220%22 height=%2220%22 x=%222%22 y=%222%22 rx=%224%22/></svg>'">
+            <div>
+              <span class="checkout-item-title">${item.name}</span>
+              <span class="checkout-item-qty">x${item.quantity} (${item.weight})</span>
+            </div>
+          </div>
+          <strong style="color: var(--color-text-main);">${formatPrice(item.price * item.quantity)}</strong>
+        </div>
+      `).join('');
+
+      document.getElementById('chk-subtotal').innerText = formatPrice(total);
+      document.getElementById('chk-grand-total').innerText = formatPrice(total);
+    }
+
+    // Dynamic button text based on payment selection
+    const paymentRadios = document.querySelectorAll('input[name="payment-pref"]');
+    const submitBtn = document.getElementById('place-order-submit-btn');
+
+    paymentRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        if (e.target.value === 'WhatsApp') {
+          submitBtn.innerText = 'Order on WhatsApp';
+          submitBtn.style.backgroundColor = '#128c7e';
+        } else {
+          submitBtn.innerText = 'Place Order & Pay';
+          submitBtn.style.backgroundColor = 'var(--color-terracotta)';
+        }
+      });
+    });
+
+    // Handle Order Submission
+    submitBtn.addEventListener('click', () => {
+      const form = document.getElementById('checkout-billing-form');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      // Collect data
+      const customerDetails = {
+        name: document.getElementById('cust-name').value,
+        phone: document.getElementById('cust-phone').value,
+        email: document.getElementById('cust-email').value,
+        address: document.getElementById('cust-address').value,
+        city: document.getElementById('cust-city').value,
+        pincode: document.getElementById('cust-pincode').value,
+        deliveryPref: document.querySelector('input[name="delivery-pref"]:checked').value
+      };
+
+      const paymentMethod = document.querySelector('input[name="payment-pref"]:checked').value;
+
+      if (paymentMethod === 'WhatsApp') {
+        executeWhatsAppOrder(customerDetails);
+      } else {
+        triggerRazorpayCheckout(customerDetails);
+      }
+    });
+
+    /* ==========================================================================
+       WhatsApp Ordering Logic
+       ========================================================================== */
+    function executeWhatsAppOrder(customer) {
+      // 1. Create order in localStorage
+      const order = createOrder(customer, 'WhatsApp');
+      if (!order) return;
+
+      // 2. Format detailed message text for WhatsApp
+      let msg = `*GURUKRUPA DRYFRUITS - NEW ORDER*\n`;
+      msg += `===============================\n`;
+      msg += `*Order ID:* ${order.id}\n`;
+      msg += `*Customer:* ${customer.name}\n`;
+      msg += `*Mobile:* ${customer.phone}\n`;
+      msg += `*Preference:* ${customer.deliveryPref === 'Pickup' ? 'Self Pickup from Store' : 'Delivery'}\n`;
+      msg += `*Address:* ${customer.address}, ${customer.city} - ${customer.pincode}\n`;
+      msg += `===============================\n`;
+      msg += `*Items Ordered:*\n`;
+
+      cart.forEach((item, idx) => {
+        msg += `${idx + 1}. ${item.name} - ${item.weight} x ${item.quantity} = ${formatPrice(item.price * item.quantity)}\n`;
+      });
+
+      msg += `===============================\n`;
+      msg += `*Grand Total Payable:* ${formatPrice(total)}\n\n`;
+      msg += `Please confirm my order and let me know the delivery details. Thank you!`;
+
+      // 3. Encode URI
+      const encodedText = encodeURIComponent(msg);
+      // WhatsApp Number: 9860387874
+      const whatsappUrl = `https://wa.me/919860387874?text=${encodedText}`;
+
+      // 4. Clear cart & trigger success redirect layout
+      clearCart();
+      
+      // Open WhatsApp
+      window.open(whatsappUrl, '_blank');
+
+      // Show success screen
+      renderSuccessScreen(order.id, 'WhatsApp');
+    }
+
+    /* ==========================================================================
+       Razorpay simulated modal triggering
+       ========================================================================== */
+    const rpOverlay = document.getElementById('razorpay-modal-overlay');
+    const rpAmountDisplay = document.getElementById('rp-amount-display-val');
+    const rpSelectionBody = document.getElementById('rp-selection-body');
+    const rpSpinnerScreen = document.getElementById('rp-spinner-screen');
+
+    function triggerRazorpayCheckout(customer) {
+      // Set amount in display
+      rpAmountDisplay.innerText = formatPrice(total);
+      
+      // Reset screens inside overlay
+      rpSelectionBody.style.display = 'block';
+      rpSpinnerScreen.style.display = 'none';
+      
+      // Show overlay
+      rpOverlay.classList.add('active');
+
+      // Bind selection card clicks for simulating loading state
+      const methodCards = document.querySelectorAll('.rp-method-card');
+      methodCards.forEach(card => {
+        card.onclick = () => {
+          simulateRazorpayProcessing(customer);
+        };
+      });
+      
+      // Bind success trigger button
+      document.getElementById('rp-success-trigger-btn').onclick = () => {
+        simulateRazorpayProcessing(customer);
+      };
+
+      // Close modal
+      document.getElementById('rp-close-modal-btn').onclick = () => {
+        rpOverlay.classList.remove('active');
+      };
+    }
+
+    function simulateRazorpayProcessing(customer) {
+      rpSelectionBody.style.display = 'none';
+      rpSpinnerScreen.style.display = 'flex';
+
+      // Simulate network processing delay
+      setTimeout(() => {
+        rpOverlay.classList.remove('active');
+        
+        // Create Paid order
+        const txId = 'pay_' + Math.random().toString(36).substring(2, 10).toUpperCase();
+        const order = createOrder(customer, 'Razorpay', txId);
+        
+        clearCart();
+        renderSuccessScreen(order.id, 'Razorpay', txId);
+      }, 2500);
+    }
+
+    /* ==========================================================================
+       Success Checkout Screen Layout & Confetti Animations
+       ========================================================================== */
+    function renderSuccessScreen(orderId, method, txId = '') {
+      const mainContent = document.getElementById('checkout-main-content');
+      
+      const detailsHtml = method === 'Razorpay' 
+        ? `<p style="color: var(--color-text-muted); margin-bottom: 24px;">Your online payment was processed successfully. A confirmation email and text has been dispatched.</p>
+           <p style="font-size: 0.95rem; margin-bottom: 30px;">Transaction Reference ID: <strong style="font-family: monospace;">${txId}</strong></p>`
+        : `<p style="color: var(--color-text-muted); margin-bottom: 24px;">We have generated your order receipt and opened WhatsApp. Please complete sending the WhatsApp chat message to confirm your delivery slot.</p>
+           <p style="font-size: 0.95rem; margin-bottom: 30px;">Preferred Payment: <strong>Pay on Receipt (Cash / UPI at Delivery)</strong></p>`;
+
+      mainContent.innerHTML = `
+        <div class="success-screen">
+          <div class="success-icon-wrapper">✓</div>
+          <h2 style="font-family: var(--font-serif); font-size: 2.8rem; margin-bottom: 12px;">Order Placed Successfully!</h2>
+          <p style="font-size: 1.15rem; font-weight: 600; color: var(--color-sage); margin-bottom: 16px;">Order Receipt Reference: #${orderId}</p>
+          
+          <div class="admin-card" style="max-width: 550px; margin: 0 auto 40px; text-align: left;">
+            ${detailsHtml}
+            <div style="background-color: var(--color-cream-dark); padding: 16px; border-radius: var(--border-radius-md); font-size: 0.85rem; border: 1px solid var(--color-cream-deep);">
+              <strong>Store Location Pickups:</strong><br>
+              Gurukrupa Dryfruits, Shop No. 1, Dr. Ambedkar Shopping Centre, Nehru Road, Manmad. (Contact Tinku Fulwani: 9860387874).
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 16px; justify-content: center;">
+            <a href="shop.html" class="btn btn-primary">Shop More Dryfruits</a>
+            <a href="index.html" class="btn btn-outline">Back to Homepage</a>
+          </div>
+        </div>
+      `;
+
+      // Start custom confetti effect
+      triggerConfetti();
+    }
+
+    /* Self-contained HTML5 Canvas Confetti */
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.style.display = 'block';
+
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      // Handle resize
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const colors = [
+        '#C85A32', // Terracotta
+        '#7D8B75', // Sage
+        '#F3EBE0', // Cream Dark
+        '#B44C25', // Deep Terracotta
+        '#6A7763'  // Deep Sage
+      ];
+
+      const particles = [];
+      for (let i = 0; i < 150; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height - height,
+          r: Math.random() * 6 + 4,
+          d: Math.random() * height,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tilt: Math.random() * 10 - 5,
+          tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+          tiltAngle: 0
+        });
+      }
+
+      let animationId;
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        
+        let active = false;
+        particles.forEach((p, idx) => {
+          p.tiltAngle += p.tiltAngleIncremental;
+          p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+          p.x += Math.sin(p.tiltAngle);
+          p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+          if (p.y <= height) {
+            active = true;
+          }
+
+          ctx.beginPath();
+          ctx.lineWidth = p.r;
+          ctx.strokeStyle = p.color;
+          ctx.moveTo(p.x + p.r + p.tilt / 2, p.y);
+          ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+          ctx.stroke();
+        });
+
+        if (active) {
+          animationId = requestAnimationFrame(draw);
+        } else {
+          canvas.style.display = 'none';
+          cancelAnimationFrame(animationId);
+        }
+      }
+
+      draw();
+    }
+  </script>
+
+</body>
+</html>
